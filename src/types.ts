@@ -1,6 +1,14 @@
 export type Product = {
-  id: number;
+  id: string;
   name: string;
   price: number;
-  image: string;
+  image?: string;
+  imageURL?: string;
+  category?: string;
+  description?: string;
+  [key: string]: any;
+}
+
+export type CartItem = Product & {
+  quantity: number;
 }

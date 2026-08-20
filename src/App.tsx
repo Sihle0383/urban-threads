@@ -59,15 +59,32 @@ function App() {
     setShowCart(!showCart);
   };
 
-  const handleCheckout = () => {
-    if (!user) {
-      alert("Please Log In to checkout!");
-      return;
-    }
+  const handleCheckout = async () => {
+  if (!user) {
+    alert("Please Log In to checkout!");
+    return;
+  }
+
+  try {
+    const { collection, addDoc, serverTimestamp } = await import("firebase/firestore");
+    const { db } = await import("./firebase"); // change to "./firebase/config" if that's where your firebase file is
+
+    await addDoc(collection(db, "orders"), {
+      email: user.email,
+      uid: user.uid,
+      items: cart,
+      total: Number(totalPrice.toFixed(2)),
+      createdAt: serverTimestamp(),
+    });
+
     alert(`Order placed for ${user.email}! Total: R${totalPrice.toFixed(2)}`);
     setCart([]);
     setShowCart(false);
-  };
+  } catch (error) {
+    console.error(error);
+    alert("Checkout failed: " + error.message);
+  }
+};
 
   return (
     <Router>
